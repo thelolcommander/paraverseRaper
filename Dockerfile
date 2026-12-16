@@ -6,5 +6,5 @@ WORKDIR /app
 COPY . .
 RUN chmod +x start.sh resend.sh
 
-EXPOSE 8000
+EXPOSE 7860
 CMD ["./start.sh"]
