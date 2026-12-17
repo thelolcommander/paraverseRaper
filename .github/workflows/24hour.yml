@@ -1,4 +1,4 @@
-name: Run Resend 24/7 (10x Workers)
+name: Run Resend 24/7 (Multi-Cookie)
 
 on:
   schedule:
@@ -17,12 +17,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        worker: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        worker: [1, 2, 3]
     steps:
       - name: Notify Start
         if: matrix.worker == 1
         run: |
-          curl -H "Title: Resend Started (10x)" -d "10 workers started at $(TZ='Asia/Manila' date '+%I:%M %p PHT')" ntfy.sh/0iCo0LvnU9IaNFEP
+          curl -H "Title: Resend Started (3x)" -d "Workers started at $(TZ='Asia/Manila' date '+%I:%M %p PHT')" ntfy.sh/0iCo0LvnU9IaNFEP
 
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,16 +30,17 @@ jobs:
       - name: Run resend.sh for 4 hours
         env:
           WORKER: ${{ matrix.worker }}
+          SESSION_COOKIE: ${{ secrets[format('COOKIE_{0}', matrix.worker)] }}
         run: |
           sleep $(( ${{ matrix.worker }} - 1 ))
-          timeout 4h bash resend.sh || true
+          timeout 4h bash resend.sh || [ $? -eq 124 ]
 
       - name: Notify Worker Failure
         if: failure()
         run: |
-          curl -H "Title: Worker ${{ matrix.worker }} Failed" -H "Priority: high" -H "Tags: warning" -d "Worker #${{ matrix.worker }} crashed at $(TZ='Asia/Manila' date '+%I:%M %p PHT')" ntfy.sh/0iCo0LvnU9IaNFEP
+          curl -H "Title: Worker ${{ matrix.worker }} Failed" -H "Priority: high" -H "Tags: warning" -d "Worker #${{ matrix.worker }} stopped at $(TZ='Asia/Manila' date '+%I:%M %p PHT')" ntfy.sh/0iCo0LvnU9IaNFEP
 
       - name: Notify End
         if: always() && matrix.worker == 1
         run: |
-          curl -H "Title: Resend Finished (10x)" -d "10 workers finished at $(TZ='Asia/Manila' date '+%I:%M %p PHT')" ntfy.sh/0iCo0LvnU9IaNFEP
+          curl -H "Title: Resend Finished (3x)" -d "Workers finished at $(TZ='Asia/Manila' date '+%I:%M %p PHT')" ntfy.sh/0iCo0LvnU9IaNFEP
