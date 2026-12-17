@@ -12,7 +12,8 @@ jobs:
     timeout-minutes: 240
     steps:
       - name: Notify Start
-        run: curl -H "Title: Resend Started" -d "resend.sh started at $(TZ='Asia/Manila' date '+%I:%M %p PHT')" ntfy.sh/0iCo0LvnU9IaNFEP
+        run: |
+          curl -H "Title: Resend Started" -d "resend.sh started at $(TZ='Asia/Manila' date '+%I:%M %p PHT')" ntfy.sh/0iCo0LvnU9IaNFEP
 
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,4 +23,5 @@ jobs:
 
       - name: Notify End
         if: always()
-        run: curl -H "Title: Resend Finished" -d "resend.sh finished at $(TZ='Asia/Manila' date '+%I:%M %p PHT')" ntfy.sh/0iCo0LvnU9IaNFEP
+        run: |
+          curl -H "Title: Resend Finished" -d "resend.sh finished at $(TZ='Asia/Manila' date '+%I:%M %p PHT')" ntfy.sh/0iCo0LvnU9IaNFEP
