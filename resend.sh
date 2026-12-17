@@ -30,5 +30,5 @@ while true; do
       ntfy.sh/0iCo0LvnU9IaNFEP > /dev/null
   fi
 
-  sleep 12
+  sleep 9
 done
